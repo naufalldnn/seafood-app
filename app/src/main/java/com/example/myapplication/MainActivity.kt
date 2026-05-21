@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,10 +13,11 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -32,31 +33,32 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        val mamamiaScheme = lightColorScheme(
-            primary = Color(0xFF008C45), // Italian Green
+        // NEW CONCEPT: Pearl & Champagne (Luxury, Bright, No Black)
+        val luxuryOceanScheme = lightColorScheme(
+            primary = Color(0xFFC5A059), // Champagne Gold
             onPrimary = Color.White,
-            primaryContainer = Color(0xFFE8F5E9), 
-            onPrimaryContainer = Color(0xFF1B5E20),
-            secondary = Color(0xFFCD212A), // Italian Red
+            primaryContainer = Color(0xFFF3E5AB), // Vanilla Pearl
+            onPrimaryContainer = Color(0xFF5D4037), // Soft Brown (for contrast)
+            secondary = Color(0xFF0077BE), // Mediterranean Blue
             onSecondary = Color.White,
-            background = Color(0xFFFDFCFB), // Warm Paper/Cream
+            background = Color(0xFFFAFAFA), // Off-white
             surface = Color.White,
-            onSurface = Color(0xFF2C1B18) // Dark Coffee Brown
+            onSurface = Color(0xFF4E342E), // Rich Espresso (Deep but not black)
+            surfaceVariant = Color(0xFFF5F5F0) // Subtle Sand
         )
 
         setContent {
-            MaterialTheme(colorScheme = mamamiaScheme) {
+            MaterialTheme(colorScheme = luxuryOceanScheme) {
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
 
                 Scaffold(
                     bottomBar = {
-                        // Hanya tampilkan BottomBar di layar utama (Home, Menu, Profile)
                         if (currentDestination?.route in listOf("home", "menu", "profile")) {
                             NavigationBar(
                                 containerColor = Color.White,
-                                tonalElevation = 8.dp
+                                tonalElevation = 12.dp
                             ) {
                                 NavigationBarItem(
                                     icon = { Icon(Icons.Default.Home, contentDescription = null) },
@@ -103,16 +105,12 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(paddingValues)
                             .background(MaterialTheme.colorScheme.background)
-                            .italianTexture(),
+                            .luxuryTexture(),
                         color = Color.Transparent
                     ) {
                         NavHost(
                             navController = navController,
-                            startDestination = "home",
-                            enterTransition = { fadeIn(animationSpec = tween(400)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(400)) },
-                            exitTransition = { fadeOut(animationSpec = tween(400)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(400)) },
-                            popEnterTransition = { fadeIn(animationSpec = tween(400)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(400)) },
-                            popExitTransition = { fadeOut(animationSpec = tween(400)) + slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(400)) }
+                            startDestination = "home"
                         ) {
                             composable("home") { HomeScreen(navController) }
                             composable("menu") { MenuScreen(navController) }
@@ -134,35 +132,20 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Menambahkan tekstur halus ala "Gingham" (taplak meja Italia) yang sangat transparan.
- * Memberikan karakter tanpa mengganggu keterbacaan atau terlihat amatir.
+ * Adds a soft, luxury grain/shimmer effect
  */
-fun Modifier.italianTexture(): Modifier = this.drawBehind {
-    val step = 32.dp.toPx() // Kotak sedikit lebih rapat
-    val alpha = 0.1f // Level profesional: Terlihat tapi tidak mengganggu teks
-    val strokeWidth = 1.5.dp.toPx() // Kembali ke ketebalan standar
-
-    // Garis Vertikal (Hijau Italia)
-    var x = 0f
-    while (x < size.width) {
+fun Modifier.luxuryTexture(): Modifier = this.drawBehind {
+    val goldAlpha = 0.04f
+    // Draw very subtle diagonal gold lines
+    val spacing = 40.dp.toPx()
+    var i = -size.height
+    while (i < size.width) {
         drawLine(
-            color = Color(0xFF008C45).copy(alpha = alpha),
-            start = Offset(x, 0f),
-            end = Offset(x, size.height),
-            strokeWidth = strokeWidth
+            color = Color(0xFFC5A059).copy(alpha = goldAlpha),
+            start = Offset(i, 0f),
+            end = Offset(i + size.height, size.height),
+            strokeWidth = 1.dp.toPx()
         )
-        x += step
-    }
-
-    // Garis Horizontal (Merah Italia)
-    var y = 0f
-    while (y < size.height) {
-        drawLine(
-            color = Color(0xFFCD212A).copy(alpha = alpha),
-            start = Offset(0f, y),
-            end = Offset(size.width, y),
-            strokeWidth = strokeWidth
-        )
-        y += step
+        i += spacing
     }
 }

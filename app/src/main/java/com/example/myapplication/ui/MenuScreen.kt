@@ -3,9 +3,8 @@ package com.example.myapplication.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -13,10 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.painterResource
@@ -24,6 +21,10 @@ import com.example.myapplication.R
 import coil.compose.AsyncImage
 import androidx.navigation.NavController
 import com.example.myapplication.data.MenuData
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,136 +35,136 @@ fun MenuScreen(navController: NavController) {
             CenterAlignedTopAppBar(
                 title = { 
                     Text(
-                        "MAMAMIA MENU", 
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 2.sp
+                        "DISCOVER", 
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 8.sp,
+                        color = Color(0xFFC5A059)
                     ) 
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack, 
-                            contentDescription = "Kembali",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color(0xFFC5A059))
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.White.copy(alpha = 0.9f))
             )
         }
     ) { paddingValues ->
-        Column(
+        // NEW RADICAL LAYOUT: "The Asymmetric Stack"
+        // Replacing the grid with a dynamic, high-fashion vertical flow
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(bottom = 40.dp)
         ) {
-            // Category Header with more style
-            ElevatedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.9f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            item {
+                Column(modifier = Modifier.padding(32.dp)) {
                     Text(
-                        text = "🇮🇹 AUTHENTIC CUISINE",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.sp
+                        "Ocean Treasures",
+                        style = MaterialTheme.typography.displaySmall.copy(fontFamily = FontFamily.Serif),
+                        color = Color(0xFF4E342E)
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Text(
-                        text = "Chef's Choice",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
+                    HorizontalDivider(
+                        modifier = Modifier.width(60.dp).padding(vertical = 12.dp),
+                        thickness = 1.dp,
+                        color = Color(0xFFC5A059)
                     )
                 }
             }
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                items(MenuData.menuList) { menu ->
-                    ShoeCard(menu = menu, onClick = { navController.navigate("detail/${menu.id}") })
-                }
+            itemsIndexed(MenuData.menuList) { index, menu ->
+                AsymmetricMenuRow(
+                    menu = menu, 
+                    isEven = index % 2 == 0,
+                    onClick = { navController.navigate("detail/${menu.id}") }
+                )
+                Spacer(modifier = Modifier.height(48.dp))
             }
         }
     }
 }
 
 @Composable
-fun ShoeCard(menu: com.example.myapplication.data.MenuItem, onClick: () -> Unit) {
-    Card(
+fun AsymmetricMenuRow(menu: com.example.myapplication.data.MenuItem, isEven: Boolean, onClick: () -> Unit) {
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.9f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            .height(280.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 24.dp)
     ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)),
-                contentAlignment = Alignment.Center
+        // The Background Decorative "Frame"
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.7f)
+                .fillMaxHeight(0.8f)
+                .align(if (isEven) Alignment.BottomStart else Alignment.BottomEnd),
+            color = Color(0xFFF3E5AB).copy(alpha = 0.3f),
+            shape = RoundedCornerShape(20.dp)
+        ) {}
+
+        // The Image Card (Floating and Offset)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.65f)
+                .fillMaxHeight(0.85f)
+                .align(if (isEven) Alignment.TopEnd else Alignment.TopStart),
+            shape = RoundedCornerShape(12.dp),
+            shadowElevation = 12.dp
+        ) {
+            AsyncImage(
+                model = menu.imageUrl.toIntOrNull() ?: menu.imageUrl,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                error = painterResource(id = R.drawable.seafood)
+            )
+        }
+
+        // The Floating Info Text (Opposite of Image)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(0.45f)
+                .align(if (isEven) Alignment.CenterStart else Alignment.CenterEnd)
+                .padding(bottom = 20.dp),
+            horizontalAlignment = if (isEven) Alignment.Start else Alignment.End
+        ) {
+            Surface(
+                color = Color.White,
+                shape = RoundedCornerShape(8.dp),
+                shadowElevation = 6.dp,
+                modifier = Modifier.padding(horizontal = 8.dp)
             ) {
-                val imageModel = menu.imageUrl.toIntOrNull() ?: menu.imageUrl
-                AsyncImage(
-                    model = imageModel,
-                    contentDescription = menu.name,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    error = painterResource(id = R.drawable.logo),
-                    placeholder = painterResource(id = R.drawable.logo)
-                )
-                
-                // Price Badge on top of image
-                Surface(
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(8.dp)
-                ) {
+                Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        "Rp ${menu.price}",
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
+                        text = menu.name.uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF4E342E),
+                        textAlign = if (isEven) TextAlign.Start else TextAlign.End,
+                        maxLines = 2
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "IDR ${menu.price / 1000}K",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Color(0xFFC5A059),
+                        fontWeight = FontWeight.Bold,
+                        textAlign = if (isEven) TextAlign.Start else TextAlign.End
                     )
                 }
             }
             
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    text = menu.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                
-                Text(
-                    text = "Ricetta Classica",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            // Decorative Gold Line
+            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(1.dp)
+                    .background(Color(0xFFC5A059))
+            )
         }
     }
 }

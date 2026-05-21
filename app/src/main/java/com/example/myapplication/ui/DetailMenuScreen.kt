@@ -3,17 +3,16 @@ package com.example.myapplication.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +22,8 @@ import com.example.myapplication.R
 import coil.compose.AsyncImage
 import androidx.navigation.NavController
 import com.example.myapplication.data.MenuData
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,23 +31,16 @@ fun DetailMenuScreen(navController: NavController, menuId: String) {
     val menu = MenuData.getMenuById(menuId) ?: return
 
     Scaffold(
-        containerColor = Color.Transparent,
+        containerColor = Color.White,
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { 
-                    Text(
-                        "DETAIL PRODUK", 
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    ) 
-                },
+                title = { },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color(0xFFC5A059))
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         }
     ) { paddingValues ->
@@ -56,184 +50,86 @@ fun DetailMenuScreen(navController: NavController, menuId: String) {
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Hero Image Section with elegant background
+            // LUXURY IMAGE HEADER
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
-                    .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)),
-                contentAlignment = Alignment.Center
+                    .height(400.dp)
+                    .padding(24.dp)
             ) {
-                val imageModel = menu.imageUrl.toIntOrNull() ?: menu.imageUrl
-                Card(
-                    modifier = Modifier
-                        .size(240.dp)
-                        .padding(8.dp),
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
                     shape = RoundedCornerShape(24.dp),
-                    elevation = CardDefaults.cardElevation(12.dp)
+                    shadowElevation = 16.dp
                 ) {
                     AsyncImage(
-                        model = imageModel,
+                        model = menu.imageUrl.toIntOrNull() ?: menu.imageUrl,
                         contentDescription = menu.name,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                        error = painterResource(id = R.drawable.logo),
-                        placeholder = painterResource(id = R.drawable.logo)
-                    )
-                }
-                
-                // Badge
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(24.dp),
-                    color = MaterialTheme.colorScheme.secondary,
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        "TRADITIONALE",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
+                        error = painterResource(id = R.drawable.seafood)
                     )
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = menu.name,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            "Original Italian Recipe",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                    
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(
-                            text = "Rp ${menu.price}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Black,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
+            // CONTENT
+            Column(modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp)) {
+                Text(
+                    text = menu.name,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = FontFamily.Serif,
+                        color = Color(0xFF4E342E)
+                    ),
+                    fontWeight = FontWeight.Bold
+                )
                 
-                // Interactive Rating Card
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column {
-                            Text(
-                                "Gustosità (Taste)",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                (1..5).forEach { index ->
-                                    Icon(
-                                        imageVector = Icons.Filled.Star,
-                                        contentDescription = null,
-                                        tint = if (index <= 5) Color(0xFFFFD700) else Color.LightGray,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("5.0", fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        
-                        Text(
-                            "⭐ Popolare",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                Text(
+                    text = "IDR ${menu.price}",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color(0xFFC5A059),
+                    fontWeight = FontWeight.Light
+                )
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                Spacer(modifier = Modifier.height(32.dp))
 
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.elevatedCardColors(containerColor = Color.White.copy(alpha = 0.85f))
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = "STORIA DEL PIATTO",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary,
-                            letterSpacing = 2.sp
-                        )
+                HorizontalDivider(color = Color(0xFFC5A059).copy(alpha = 0.3f), thickness = 1.dp)
 
-                        Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(32.dp))
 
-                        Text(
-                            text = menu.description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            lineHeight = 28.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+                Text(
+                    text = "THE EXPERIENCE",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color(0xFFC5A059),
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Text(
+                    text = menu.description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    lineHeight = 30.sp,
+                    color = Color(0xFF5D4037),
+                    textAlign = TextAlign.Justify
+                )
 
-                Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(48.dp))
 
                 Button(
-                    onClick = { /* Action beli */ },
+                    onClick = { },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    elevation = ButtonDefaults.buttonElevation(8.dp)
+                        .height(64.dp),
+                    shape = RoundedCornerShape(0.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC5A059))
                 ) {
-                    Text("ORDINA ORA (ORDER NOW)", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("RESERVE THIS DISH", fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 }
                 
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                OutlinedButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("KEMBALI KE MENU", fontWeight = FontWeight.Bold)
-                }
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }
